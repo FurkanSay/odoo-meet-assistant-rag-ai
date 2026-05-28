@@ -18,7 +18,7 @@ class ChatWizard(models.TransientModel):
         string='Toplantı Bağlamı',
         help='Belirli bir toplantı bağlamında sor (boşsa tüm toplantılarda arar)',
     )
-    question = fields.Text(string='Soru', required=True, placeholder='Furkan\'ın açık taahhütleri ne?')
+    question = fields.Text(string='Soru', required=True)
     k = fields.Integer(string='Top-K Segment', default=5, help='Cevap üretirken kaç segment kullanılacak')
 
     answered = fields.Boolean(default=False)

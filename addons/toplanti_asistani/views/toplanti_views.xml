@@ -35,9 +35,14 @@
                             string="Yeniden Embed Et" class="btn-secondary"
                             icon="fa-refresh"
                             confirm="Tüm segmentleri yeniden embed etmek istediğine emin misin?"/>
+                    <button name="action_setup_pgvector" type="object"
+                            string="pgvector Kurulumu" class="btn-warning"
+                            icon="fa-wrench"
+                            help="Ilk kurulumda embedding kolonu olusmadiysa manuel olarak olusturur"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
+                    <field name="is_indexed" invisible="1"/>
                     <div class="oe_button_box" name="button_box">
                         <button name="action_view_tasks" type="object"
                                 class="oe_stat_button" icon="fa-tasks">

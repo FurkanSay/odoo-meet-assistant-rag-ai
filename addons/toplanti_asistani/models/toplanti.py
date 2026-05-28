@@ -13,6 +13,27 @@ from ..services.embedding import (
 _logger = logging.getLogger(__name__)
 
 
+def _embedding_column_exists(env):
+    """toplanti_segment.embedding kolonu hazır mı? (pgvector init başarısızsa False)."""
+    env.cr.execute(
+        """
+        SELECT 1 FROM information_schema.columns
+        WHERE table_name = 'toplanti_segment' AND column_name = 'embedding'
+        """
+    )
+    return bool(env.cr.fetchone())
+
+
+def _setup_pgvector(env):
+    """CREATE EXTENSION vector + ALTER TABLE ADD COLUMN embedding (idempotent).
+    Hata olursa raise eder — manuel aksiyondan çağrılırken kullanıcı görsün."""
+    env.cr.execute('CREATE EXTENSION IF NOT EXISTS vector')
+    env.cr.execute(
+        f'ALTER TABLE toplanti_segment '
+        f'ADD COLUMN IF NOT EXISTS embedding vector({EMBED_DIM})'
+    )
+
+
 class Toplanti(models.Model):
     _name = 'toplanti.toplanti'
     _description = 'Toplantı'
@@ -68,10 +89,10 @@ class Toplanti(models.Model):
             rec.segment_count = len(rec.segment_ids)
 
     def _compute_embedded_count(self):
-        if not self.ids:
-            for r in self:
-                r.embedded_count = 0
-                r.is_indexed = False
+        for r in self:
+            r.embedded_count = 0
+            r.is_indexed = False
+        if not self.ids or not _embedding_column_exists(self.env):
             return
         self.env.cr.execute(
             """
@@ -97,9 +118,36 @@ class Toplanti(models.Model):
             'context': {'default_toplanti_id': self.id},
         }
 
+    def action_setup_pgvector(self):
+        """Manuel: pgvector extension + embedding kolonu oluştur (init() başarısızsa)."""
+        self.ensure_one()
+        try:
+            _setup_pgvector(self.env)
+        except Exception as e:
+            raise UserError(
+                'pgvector kurulumu başarısız:\n%s\n\n'
+                'Olası sebep: Postgres image pgvector\'ı içermiyor.\n'
+                'Çözüm: `docker compose down && docker compose up -d` ile DB container\'ı yeniden oluştur.\n'
+                'docker-compose.yml\'de image: pgvector/pgvector:pg15 olmalı.' % e
+            )
+        return {
+            'type': 'ir.actions.client',
+            'tag': 'display_notification',
+            'params': {
+                'title': 'pgvector hazır',
+                'message': 'Extension aktif, embedding kolonu oluşturuldu. Şimdi "Yeniden Embed Et"e basabilirsin.',
+                'type': 'success',
+            },
+        }
+
     def action_reembed(self):
         """Bu toplantının tüm segmentlerini yeniden embed et."""
         self.ensure_one()
+        if not _embedding_column_exists(self.env):
+            raise UserError(
+                'embedding kolonu yok. Önce "pgvector Kurulumu" butonuna bas '
+                'veya modülü Apps üzerinden Upgrade et.'
+            )
         if not check_ollama_available():
             raise UserError(
                 'Ollama servisine ulaşılamıyor. '
@@ -150,9 +198,9 @@ class Segment(models.Model):
             rec.timestamp_display = f'{sm}:{ss:02d}–{em}:{es:02d}'
 
     def _compute_has_embedding(self):
-        if not self.ids:
-            for r in self:
-                r.has_embedding = False
+        for r in self:
+            r.has_embedding = False
+        if not self.ids or not _embedding_column_exists(self.env):
             return
         self.env.cr.execute(
             'SELECT id, embedding IS NOT NULL FROM toplanti_segment WHERE id = ANY(%s)',
@@ -167,25 +215,23 @@ class Segment(models.Model):
         super_init = getattr(super(), 'init', None)
         if super_init:
             super_init()
-        # pgvector extension (idempotent)
         try:
-            self.env.cr.execute('CREATE EXTENSION IF NOT EXISTS vector')
+            _setup_pgvector(self.env)
+            _logger.info('pgvector hazır, embedding kolonu mevcut.')
         except Exception as e:
-            _logger.warning(
-                'pgvector extension oluşturulamadı: %s — '
+            _logger.error(
+                'pgvector kurulumu BAŞARISIZ: %s\n'
                 'Postgres image pgvector destekliyor mu? '
-                'docker-compose.yml\'de pgvector/pgvector:pg15 kullanılmalı.', e
+                'docker-compose.yml\'de pgvector/pgvector:pg15 olmalı. '
+                'Manuel düzeltme: Toplantı formundan "pgvector Kurulumu" butonuna bas.', e
             )
-            return
-        # embedding kolonu (Odoo ORM bilmiyor, raw SQL)
-        self.env.cr.execute(
-            f'ALTER TABLE toplanti_segment '
-            f'ADD COLUMN IF NOT EXISTS embedding vector({EMBED_DIM})'
-        )
 
     def _embed_all(self):
         """Bu segment kayıtlarının hepsini embed et (best-effort)."""
         if not self:
+            return 0
+        if not _embedding_column_exists(self.env):
+            _logger.warning('embedding kolonu yok, embed atlanıyor')
             return 0
         if not check_ollama_available():
             _logger.warning('Ollama erişilemez, embed atlanıyor')
