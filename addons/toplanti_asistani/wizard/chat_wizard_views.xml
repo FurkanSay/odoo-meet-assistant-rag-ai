@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_toplanti_chat_wizard_form" model="ir.ui.view">
+        <field name="name">toplanti.chat.wizard.form</field>
+        <field name="model">toplanti.chat.wizard</field>
+        <field name="arch" type="xml">
+            <form string="AI Asistana Sor">
+                <field name="answered" invisible="1"/>
+
+                <div class="alert alert-info" role="alert">
+                    <i class="fa fa-magic"/>
+                    Toplantı transkriptlerinde anlamsal arama (Ollama bge-m3 embedding +
+                    pgvector cosine similarity), cevap Ollama LLM (gemma3:4b) tarafından üretilir.
+                </div>
+
+                <group>
+                    <field name="toplanti_id" options="{'no_create': True}"
+                           placeholder="(boşsa tüm toplantılarda ara)"/>
+                    <field name="k"/>
+                </group>
+
+                <separator string="Soru"/>
+                <field name="question" nolabel="1" widget="text"
+                       placeholder="Örn: Furkan'ın açık taahhütleri ne, hangi toplantıdan?"/>
+
+                <div invisible="not answered">
+                    <separator string="Cevap"/>
+                    <field name="answer" nolabel="1" readonly="1"/>
+
+                    <separator string="Kaynaklar"/>
+                    <field name="sources_html" nolabel="1" readonly="1"/>
+                </div>
+
+                <footer>
+                    <button name="action_ask"
+                            string="Sor"
+                            type="object"
+                            class="btn-primary"/>
+                    <button name="action_reset"
+                            string="Sıfırla"
+                            type="object"
+                            invisible="not answered"/>
+                    <button string="Kapat" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_toplanti_chat_wizard" model="ir.actions.act_window">
+        <field name="name">AI Asistana Sor</field>
+        <field name="res_model">toplanti.chat.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+</odoo>

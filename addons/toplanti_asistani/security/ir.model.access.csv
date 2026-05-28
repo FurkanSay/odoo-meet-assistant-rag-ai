@@ -1,0 +1,8 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_toplanti_user,toplanti.toplanti.user,model_toplanti_toplanti,base.group_user,1,1,1,1
+access_toplanti_karar_user,toplanti.karar.user,model_toplanti_karar,base.group_user,1,1,1,1
+access_toplanti_segment_user,toplanti.segment.user,model_toplanti_segment,base.group_user,1,1,1,1
+access_toplanti_import_wizard,toplanti.import.wizard,model_toplanti_import_wizard,base.group_user,1,1,1,1
+access_toplanti_import_wizard_action,toplanti.import.wizard.action,model_toplanti_import_wizard_action,base.group_user,1,1,1,1
+access_toplanti_import_wizard_decision,toplanti.import.wizard.decision,model_toplanti_import_wizard_decision,base.group_user,1,1,1,1
+access_toplanti_chat_wizard,toplanti.chat.wizard,model_toplanti_chat_wizard,base.group_user,1,1,1,1

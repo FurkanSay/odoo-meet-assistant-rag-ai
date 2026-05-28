@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- FORM -->
+    <record id="view_task_form" model="ir.ui.view">
+        <field name="name">task.task.form</field>
+        <field name="model">task.task</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_assign" string="Ata" type="object"
+                            class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_start" string="Başlat" type="object"
+                            class="btn-primary" invisible="state != 'assigned'"/>
+                    <button name="action_done" string="Tamamla" type="object"
+                            class="btn-success" invisible="state not in ('assigned', 'in_progress')"/>
+                    <button name="action_cancel" string="İptal" type="object"
+                            class="btn-danger" invisible="state in ('done', 'cancelled')"/>
+                    <button name="action_reset_draft" string="Taslağa Dön" type="object"
+                            invisible="state not in ('cancelled', 'done')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,assigned,in_progress,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                        <h2><field name="title" placeholder="Görev başlığını girin..."/></h2>
+                    </div>
+                    <group>
+                        <group string="Görev Bilgileri">
+                            <field name="category_id"/>
+                            <field name="priority" widget="priority"/>
+                            <field name="progress" widget="progressbar"/>
+                            <field name="tag_ids" widget="many2many_tags"/>
+                        </group>
+                        <group string="Atama ve Tarihler">
+                            <field name="creator_id"/>
+                            <field name="assignee_id"/>
+                            <field name="start_date"/>
+                            <field name="deadline"/>
+                            <field name="elapsed_days"/>
+                            <field name="is_overdue"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Alt Görevler">
+                            <field name="subtask_ids">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="is_done" widget="boolean_toggle"/>
+                                    <field name="name"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Açıklama">
+                            <field name="description" placeholder="Görev detaylarını yazın..."/>
+                        </page>
+                        <page string="Ek Dosya">
+                            <group>
+                                <field name="attachment" filename="attachment_name"/>
+                                <field name="attachment_name" invisible="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- TREE -->
+    <record id="view_task_tree" model="ir.ui.view">
+        <field name="name">task.task.tree</field>
+        <field name="model">task.task</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="is_overdue == True"
+                  decoration-success="state == 'done'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="category_id"/>
+                <field name="assignee_id"/>
+                <field name="priority" widget="priority"/>
+                <field name="deadline"/>
+                <field name="progress" widget="progressbar"/>
+                <field name="is_overdue" column_invisible="1"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'assigned'"
+                       decoration-warning="state == 'in_progress'"
+                       decoration-success="state == 'done'"
+                       decoration-danger="state == 'cancelled'"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- KANBAN -->
+    <record id="view_task_kanban" model="ir.ui.view">
+        <field name="name">task.task.kanban</field>
+        <field name="model">task.task</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="assignee_id"/>
+                <field name="priority"/>
+                <field name="progress"/>
+                <field name="is_overdue"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card oe_kanban_global_click">
+                            <div class="oe_kanban_content">
+                                <strong><field name="name"/> - <field name="title"/></strong>
+                                <div class="mt-2"><field name="priority" widget="priority"/></div>
+                                <div class="mt-1">Atanan: <field name="assignee_id"/></div>
+                                <div class="mt-1"><field name="progress" widget="progressbar"/></div>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- SEARCH -->
+    <record id="view_task_search" model="ir.ui.view">
+        <field name="name">task.task.search</field>
+        <field name="model">task.task</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="title"/>
+                <field name="assignee_id"/>
+                <field name="category_id"/>
+                <filter name="my_tasks" string="Bana Atanan" domain="[('assignee_id', '=', uid)]"/>
+                <filter name="overdue" string="Gecikenler" domain="[('is_overdue', '=', True)]"/>
+                <filter name="in_progress" string="Devam Edenler" domain="[('state', '=', 'in_progress')]"/>
+                <filter name="done" string="Tamamlananlar" domain="[('state', '=', 'done')]"/>
+                <separator/>
+                <group expand="0" string="Grupla">
+                    <filter name="group_state" string="Durum" context="{'group_by': 'state'}"/>
+                    <filter name="group_assignee" string="Atanan Kişi" context="{'group_by': 'assignee_id'}"/>
+                    <filter name="group_category" string="Kategori" context="{'group_by': 'category_id'}"/>
+                    <filter name="group_priority" string="Öncelik" context="{'group_by': 'priority'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ACTION -->
+    <record id="action_task" model="ir.actions.act_window">
+        <field name="name">Görevler</field>
+        <field name="res_model">task.task</field>
+        <field name="view_mode">kanban,tree,form</field>
+        <field name="search_view_id" ref="view_task_search"/>
+        <field name="context">{'search_default_my_tasks': 1}</field>
+    </record>
+
+    <!-- MENU -->
+    <menuitem id="menu_task_root" name="Görev Yönetimi" sequence="50"/>
+    <menuitem id="menu_tasks" name="Görevler" parent="menu_task_root"
+              action="action_task" sequence="10"/>
+    <menuitem id="menu_categories" name="Kategoriler" parent="menu_task_root"
+              action="action_task_category" sequence="20" groups="group_manager"/>
+
+</odoo>

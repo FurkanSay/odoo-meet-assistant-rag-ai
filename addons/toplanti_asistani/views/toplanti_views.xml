@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Toplantı tree -->
+    <record id="view_toplanti_tree" model="ir.ui.view">
+        <field name="name">toplanti.toplanti.tree</field>
+        <field name="model">toplanti.toplanti</field>
+        <field name="arch" type="xml">
+            <tree string="Toplantılar" decoration-muted="state == 'archived'">
+                <field name="date"/>
+                <field name="name"/>
+                <field name="duration_display"/>
+                <field name="task_count" string="Görev"/>
+                <field name="karar_count" string="Karar"/>
+                <field name="segment_count" string="Segment"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'imported'"
+                       decoration-muted="state == 'archived'"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Toplantı form -->
+    <record id="view_toplanti_form" model="ir.ui.view">
+        <field name="name">toplanti.toplanti.form</field>
+        <field name="model">toplanti.toplanti</field>
+        <field name="arch" type="xml">
+            <form string="Toplantı">
+                <header>
+                    <button name="action_open_chat" type="object"
+                            string="AI Asistana Sor" class="btn-primary"
+                            icon="fa-comments"/>
+                    <button name="action_reembed" type="object"
+                            string="Yeniden Embed Et" class="btn-secondary"
+                            icon="fa-refresh"
+                            confirm="Tüm segmentleri yeniden embed etmek istediğine emin misin?"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_tasks" type="object"
+                                class="oe_stat_button" icon="fa-tasks">
+                            <field name="task_count" widget="statinfo" string="Görev"/>
+                        </button>
+                        <button class="oe_stat_button" icon="fa-database" type="object"
+                                name="action_reembed">
+                            <field name="embedded_count" widget="statinfo" string="İndekslendi"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="İndekslendi"
+                            bg_color="bg-success" invisible="not is_indexed"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="Toplantı başlığı"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="date"/>
+                            <field name="duration_display"/>
+                        </group>
+                        <group>
+                            <field name="language"/>
+                            <field name="language_probability" widget="percentage"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Kararlar">
+                            <field name="karar_ids">
+                                <tree editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Aksiyonlar (Görevler)">
+                            <field name="task_ids" readonly="1">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="title"/>
+                                    <field name="assignee_id"/>
+                                    <field name="deadline"/>
+                                    <field name="state" widget="badge"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Transkript">
+                            <field name="segment_ids" readonly="1">
+                                <tree>
+                                    <field name="timestamp_display" string="Zaman"/>
+                                    <field name="text"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Ham Markdown">
+                            <field name="raw_markdown" widget="text" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_toplanti" model="ir.actions.act_window">
+        <field name="name">Toplantılar</field>
+        <field name="res_model">toplanti.toplanti</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">İlk toplantını içe aktar</p>
+            <p>
+                voice-notes-tr-ai ile kayıt yap, markdown'ı export et,
+                "Markdown'dan İçe Aktar" sihirbazıyla buraya çek.
+                Aksiyonlar otomatik olarak görev modülüne atılır.
+            </p>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_task_user,task.task.user,model_task_task,group_user,1,1,1,0
+access_task_manager,task.task.manager,model_task_task,group_manager,1,1,1,1
+access_category_user,task.category.user,model_task_category,group_user,1,0,0,0
+access_category_manager,task.category.manager,model_task_category,group_manager,1,1,1,1
+access_subtask_user,task.subtask.user,model_task_subtask,group_user,1,1,1,1
+access_subtask_manager,task.subtask.manager,model_task_subtask,group_manager,1,1,1,1

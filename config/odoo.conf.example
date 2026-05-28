@@ -1,0 +1,11 @@
+[options]
+addons_path = /mnt/extra-addons,/usr/lib/python3/dist-packages/odoo/addons
+db_host = db
+db_port = 5432
+db_user = odoo
+db_password = odoo
+
+# Odoo master admin parolası (DB oluşturma/silme için).
+# Plain text bırakabilirsin veya PBKDF2 hash üret:
+#   python -c "from passlib.context import CryptContext; print(CryptContext(['pbkdf2_sha512']).hash('YENI_PAROLA'))"
+admin_passwd = admin

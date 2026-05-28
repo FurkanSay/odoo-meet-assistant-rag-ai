@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_task" model="ir.actions.report">
+        <field name="name">Görev Raporu</field>
+        <field name="model">task.task</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">gorev_yonetimi.report_task_template</field>
+        <field name="report_file">gorev_yonetimi.report_task_template</field>
+        <field name="binding_model_id" ref="model_task_task"/>
+        <field name="binding_type">report</field>
+    </record>
+</odoo>

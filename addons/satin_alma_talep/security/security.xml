@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="module_category_satin_alma_talep" model="ir.module.category">
+        <field name="name">Satın Alma Talep</field>
+        <field name="sequence">10</field>
+    </record>
+
+    <!-- Kullanıcı grubu: Talep oluşturabilir -->
+    <record id="group_talep_kullanici" model="res.groups">
+        <field name="name">Kullanıcı</field>
+        <field name="category_id" ref="module_category_satin_alma_talep"/>
+    </record>
+
+    <!-- Tüm dahili kullanıcılara otomatik Talep Kullanıcı grubu ver -->
+    <record id="base.group_user" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('group_talep_kullanici'))]"/>
+    </record>
+
+    <!-- Müdür grubu: Onaylayabilir -->
+    <record id="group_talep_mudur" model="res.groups">
+        <field name="name">Müdür</field>
+        <field name="category_id" ref="module_category_satin_alma_talep"/>
+        <field name="implied_ids" eval="[(4, ref('group_talep_kullanici'))]"/>
+    </record>
+
+    <!-- Sıra numarası tanımı -->
+    <record id="seq_satin_alma_talep" model="ir.sequence">
+        <field name="name">Satın Alma Talep Sırası</field>
+        <field name="code">satin.alma.talep</field>
+        <field name="prefix">SAT-%(year)s/</field>
+        <field name="padding">4</field>
+    </record>
+
+</odoo>

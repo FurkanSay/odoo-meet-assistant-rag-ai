@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_task_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="text-center">Görev Raporu</h2>
+                        <hr/>
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <strong>Görev No:</strong> <span t-field="doc.name"/><br/>
+                                <strong>Başlık:</strong> <span t-field="doc.title"/><br/>
+                                <strong>Kategori:</strong> <span t-field="doc.category_id"/><br/>
+                                <strong>Öncelik:</strong> <span t-field="doc.priority"/><br/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Oluşturan:</strong> <span t-field="doc.creator_id"/><br/>
+                                <strong>Atanan:</strong> <span t-field="doc.assignee_id"/><br/>
+                                <strong>Başlangıç:</strong> <span t-field="doc.start_date"/><br/>
+                                <strong>Bitiş:</strong> <span t-field="doc.deadline"/><br/>
+                            </div>
+                        </div>
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <strong>Durum:</strong> <span t-field="doc.state"/><br/>
+                                <strong>İlerleme:</strong> <span t-field="doc.progress"/> %<br/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Geçen Gün:</strong> <span t-field="doc.elapsed_days"/><br/>
+                                <strong>Gecikti mi:</strong> <span t-field="doc.is_overdue"/><br/>
+                            </div>
+                        </div>
+                        <t t-if="doc.subtask_ids">
+                            <h4>Alt Görevler</h4>
+                            <table class="table table-bordered table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Alt Görev</th>
+                                        <th>Tamamlandı</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-set="counter" t-value="0"/>
+                                    <tr t-foreach="doc.subtask_ids" t-as="sub">
+                                        <t t-set="counter" t-value="counter + 1"/>
+                                        <td><t t-esc="counter"/></td>
+                                        <td><span t-field="sub.name"/></td>
+                                        <td><span t-field="sub.is_done"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-if="doc.description">
+                            <h4>Açıklama</h4>
+                            <div t-field="doc.description"/>
+                        </t>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

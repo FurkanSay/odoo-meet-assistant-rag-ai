@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE / editor
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Claude Code / AI assistants
+.claude/
+
+# Odoo runtime
+*.log
+filestore/
+
+# Odoo config (gerçek değerler local'de; .example template'i repo'da)
+config/odoo.conf
+
+# Docker volume mounts (managed by Docker, not source)
+data/postgres/
+data/odoo/
+
+# Screenshots / scratch
+*.png
+!**/static/description/*.png
+*.gif
+*.mp4
+
+# Sample/test fixtures (root level, addon-internal data/ stays in)
+/test-sample.md
+
+# OS
+desktop.ini

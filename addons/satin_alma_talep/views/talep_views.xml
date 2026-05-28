@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ========== FORM VIEW ========== -->
+    <record id="view_satin_alma_talep_form" model="ir.ui.view">
+        <field name="name">satin.alma.talep.form</field>
+        <field name="model">satin.alma.talep</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <!-- Durum butonları -->
+                    <button name="action_onaya_gonder"
+                            string="Onaya Gönder"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'taslak'"/>
+                    <button name="action_onayla"
+                            string="Onayla"
+                            type="object"
+                            class="btn-success"
+                            invisible="state != 'beklemede'"
+                            groups="satin_alma_talep.group_talep_mudur"/>
+                    <button name="action_reddet"
+                            string="Reddet"
+                            type="object"
+                            class="btn-danger"
+                            invisible="state != 'beklemede'"
+                            groups="satin_alma_talep.group_talep_mudur"/>
+                    <button name="action_satin_alma_olustur"
+                            string="Satın Alma Siparişi Oluştur"
+                            type="object"
+                            class="btn-primary"
+                            invisible="state != 'onaylandi'"
+                            groups="satin_alma_talep.group_talep_mudur"/>
+                    <button name="action_taslaga_don"
+                            string="Taslağa Dön"
+                            type="object"
+                            invisible="state not in ('reddedildi', 'iptal')"/>
+                    <button name="action_iptal"
+                            string="İptal"
+                            type="object"
+                            invisible="state in ('iptal', 'satin_alma')"/>
+                    <!-- Durum çubuğu -->
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="taslak,beklemede,onaylandi,satin_alma"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="talep_eden_id"/>
+                            <field name="departman"/>
+                            <field name="tarih"/>
+                        </group>
+                        <group>
+                            <field name="son_tarih"/>
+                            <field name="onaylayan_id"/>
+                            <field name="toplam_tutar" widget="monetary"/>
+                            <field name="purchase_order_id"/>
+                        </group>
+                    </group>
+
+                    <!-- Talep Satırları -->
+                    <notebook>
+                        <page string="Talep Satırları">
+                            <field name="satirlar"
+                                   readonly="state not in ('taslak',)">
+                                <tree editable="bottom">
+                                    <field name="urun_id"/>
+                                    <field name="aciklama"/>
+                                    <field name="miktar"/>
+                                    <field name="birim_id"/>
+                                    <field name="birim_fiyat"/>
+                                    <field name="toplam"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Notlar">
+                            <field name="aciklama"
+                                   placeholder="Talep ile ilgili ek bilgi giriniz..."
+                                   readonly="state not in ('taslak',)"/>
+                        </page>
+                        <page string="Red Bilgisi" invisible="state != 'reddedildi'">
+                            <field name="red_nedeni"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="activity_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <!-- ========== TREE VIEW ========== -->
+    <record id="view_satin_alma_talep_tree" model="ir.ui.view">
+        <field name="name">satin.alma.talep.tree</field>
+        <field name="model">satin.alma.talep</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="state == 'reddedildi'"
+                  decoration-success="state == 'onaylandi'"
+                  decoration-muted="state == 'iptal'"
+                  decoration-info="state == 'beklemede'">
+                <field name="name"/>
+                <field name="talep_eden_id"/>
+                <field name="departman"/>
+                <field name="tarih"/>
+                <field name="son_tarih"/>
+                <field name="toplam_tutar"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'beklemede'"
+                       decoration-success="state in ('onaylandi','satin_alma')"
+                       decoration-danger="state == 'reddedildi'"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- ========== SEARCH VIEW ========== -->
+    <record id="view_satin_alma_talep_search" model="ir.ui.view">
+        <field name="name">satin.alma.talep.search</field>
+        <field name="model">satin.alma.talep</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="talep_eden_id"/>
+                <field name="departman"/>
+                <filter name="filter_beklemede" string="Onay Bekleyenler"
+                        domain="[('state', '=', 'beklemede')]"/>
+                <filter name="filter_onaylandi" string="Onaylananlar"
+                        domain="[('state', '=', 'onaylandi')]"/>
+                <filter name="filter_benim" string="Taleplerim"
+                        domain="[('talep_eden_id', '=', uid)]"/>
+                <group expand="0" string="Grupla">
+                    <filter name="group_state" string="Durum" context="{'group_by': 'state'}"/>
+                    <filter name="group_departman" string="Departman" context="{'group_by': 'departman'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- ========== ACTION ========== -->
+    <record id="action_satin_alma_talep" model="ir.actions.act_window">
+        <field name="name">Satın Alma Talepleri</field>
+        <field name="res_model">satin.alma.talep</field>
+        <field name="view_mode">tree,form</field>
+        <field name="search_view_id" ref="view_satin_alma_talep_search"/>
+        <field name="context">{'search_default_filter_benim': 1}</field>
+    </record>
+
+    <!-- Onay Bekleyenler Action (Müdür için) -->
+    <record id="action_talep_onay_bekleyen" model="ir.actions.act_window">
+        <field name="name">Onay Bekleyen Talepler</field>
+        <field name="res_model">satin.alma.talep</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', '=', 'beklemede')]</field>
+    </record>
+
+    <!-- ========== MENÜ ========== -->
+    <menuitem id="menu_satin_alma_talep_root"
+              name="Satın Alma Talep"
+              sequence="15"
+              web_icon="satin_alma_talep,static/description/icon.png"/>
+
+    <menuitem id="menu_talepler"
+              name="Talepler"
+              parent="menu_satin_alma_talep_root"
+              sequence="10"/>
+
+    <menuitem id="menu_talep_listesi"
+              name="Tüm Talepler"
+              parent="menu_talepler"
+              action="action_satin_alma_talep"
+              sequence="10"/>
+
+    <menuitem id="menu_talep_onay_bekleyen"
+              name="Onay Bekleyenler"
+              parent="menu_talepler"
+              action="action_talep_onay_bekleyen"
+              sequence="20"
+              groups="satin_alma_talep.group_talep_mudur"/>
+
+</odoo>

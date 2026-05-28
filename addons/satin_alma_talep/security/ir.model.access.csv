@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_talep_kullanici,satin.alma.talep.kullanici,model_satin_alma_talep,group_talep_kullanici,1,1,1,0
+access_talep_mudur,satin.alma.talep.mudur,model_satin_alma_talep,group_talep_mudur,1,1,1,1
+access_talep_satir_kullanici,satin.alma.talep.satir.kullanici,model_satin_alma_talep_satir,group_talep_kullanici,1,1,1,1
+access_talep_satir_mudur,satin.alma.talep.satir.mudur,model_satin_alma_talep_satir,group_talep_mudur,1,1,1,1

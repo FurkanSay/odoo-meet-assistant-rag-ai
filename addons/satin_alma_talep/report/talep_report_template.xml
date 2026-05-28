@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="report_talep_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 class="text-center">Satın Alma Talep Formu</h2>
+                        <hr/>
+
+                        <!-- Başlık Bilgileri -->
+                        <div class="row mb-4">
+                            <div class="col-6">
+                                <strong>Talep No:</strong> <span t-field="doc.name"/><br/>
+                                <strong>Talep Eden:</strong> <span t-field="doc.talep_eden_id"/><br/>
+                                <strong>Departman:</strong> <span t-field="doc.departman"/><br/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Talep Tarihi:</strong> <span t-field="doc.tarih"/><br/>
+                                <strong>İhtiyaç Tarihi:</strong> <span t-field="doc.son_tarih"/><br/>
+                                <strong>Durum:</strong> <span t-field="doc.state"/><br/>
+                            </div>
+                        </div>
+
+                        <!-- Talep Satırları Tablosu -->
+                        <table class="table table-bordered table-sm">
+                            <thead>
+                                <tr>
+                                    <th class="text-center" style="width: 5%;">#</th>
+                                    <th style="width: 30%;">Ürün</th>
+                                    <th style="width: 25%;">Açıklama</th>
+                                    <th class="text-center" style="width: 10%;">Miktar</th>
+                                    <th class="text-center" style="width: 10%;">Birim</th>
+                                    <th class="text-end" style="width: 10%;">Birim Fiyat</th>
+                                    <th class="text-end" style="width: 10%;">Toplam</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-set="sira" t-value="0"/>
+                                <tr t-foreach="doc.satirlar" t-as="satir">
+                                    <t t-set="sira" t-value="sira + 1"/>
+                                    <td class="text-center"><t t-esc="sira"/></td>
+                                    <td><span t-field="satir.urun_id"/></td>
+                                    <td><span t-field="satir.aciklama"/></td>
+                                    <td class="text-center"><span t-field="satir.miktar"/></td>
+                                    <td class="text-center"><span t-field="satir.birim_id"/></td>
+                                    <td class="text-end"><span t-field="satir.birim_fiyat"/></td>
+                                    <td class="text-end"><span t-field="satir.toplam"/></td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="6" class="text-end"><strong>Genel Toplam:</strong></td>
+                                    <td class="text-end"><strong><span t-field="doc.toplam_tutar"/></strong></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+
+                        <!-- Açıklama -->
+                        <t t-if="doc.aciklama">
+                            <h5>Açıklama</h5>
+                            <p t-field="doc.aciklama"/>
+                        </t>
+
+                        <!-- Onay Bilgisi -->
+                        <div class="row mt-5">
+                            <div class="col-6 text-center">
+                                <p>_________________________</p>
+                                <strong>Talep Eden</strong><br/>
+                                <span t-field="doc.talep_eden_id"/>
+                            </div>
+                            <div class="col-6 text-center">
+                                <p>_________________________</p>
+                                <strong>Onaylayan</strong><br/>
+                                <span t-field="doc.onaylayan_id"/>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+</odoo>

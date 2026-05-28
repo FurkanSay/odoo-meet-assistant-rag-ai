@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <menuitem id="menu_toplanti_root"
+              name="Toplantı Asistanı"
+              sequence="50"/>
+
+    <menuitem id="menu_toplanti_list"
+              name="Toplantılar"
+              parent="menu_toplanti_root"
+              action="action_toplanti"
+              sequence="10"/>
+
+    <menuitem id="menu_toplanti_import"
+              name="Markdown'dan İçe Aktar"
+              parent="menu_toplanti_root"
+              action="action_toplanti_import_wizard"
+              sequence="20"/>
+
+    <menuitem id="menu_toplanti_chat"
+              name="AI Asistana Sor"
+              parent="menu_toplanti_root"
+              action="action_toplanti_chat_wizard"
+              sequence="30"/>
+
+</odoo>
